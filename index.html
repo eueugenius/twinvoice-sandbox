@@ -4,305 +4,698 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CareVoice Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f7f6;
-      --surface: #ffffff;
-      --text: #1f2933;
-      --muted: #52606d;
-      --border: #d9e2ec;
-      --accent: #2f6f62;
-      --accent-hover: #255a4f;
-      --accent-soft: #e6f2ef;
-      --danger: #b42318;
-      --warn: #b54708;
-      --ok: #067647;
+      /* Material 3 Calm Healthcare Teal Tokens */
+      --md-primary: #006a60;
+      --md-primary-hover: #00564e;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #9cf2e4;
+      --md-on-primary-container: #00201c;
+
+      --md-secondary-container: #e0f2ef;
+      --md-on-secondary-container: #0b3b36;
+
+      --md-surface: #f4f7f6;
+      --md-surface-container-lowest: #ffffff;
+      --md-surface-container-low: #f8fbfa;
+      --md-surface-container: #edf3f1;
+      --md-outline: #c0cbc8;
+      --md-outline-variant: #dce5e2;
+
+      --md-text: #191c1b;
+      --md-text-muted: #4b5754;
+
+      --md-error: #ba1a1a;
+      --md-error-container: #ffdad6;
+      --md-ok: #0b6b43;
+      --md-ok-container: #d8f5e7;
+      --md-warn: #945200;
+      --md-warn-container: #ffecd1;
+
+      --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-2: 0 4px 12px rgba(0, 32, 28, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      height: 100%;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--md-surface);
+      color: var(--md-text);
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 860px;
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 16px;
+      gap: 16px;
     }
 
-    header {
+    /* Top App Bar */
+    .top-bar {
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-
-    header p {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn:hover { background: #f0f4f8; }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-mic {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .btn-mic.listening {
-      background: var(--danger);
-      animation: pulse 1.4s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45); }
-      70% { box-shadow: 0 0 0 10px rgba(180, 35, 24, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0); }
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .brand-icon {
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .settings-grid {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
+      place-items: center;
+      font-size: 1.25rem;
     }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 4px;
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
-    input[type="text"],
-    input[type="password"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      color: var(--text);
-      background: #fff;
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--md-text-muted);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 110px;
-    }
-
-    .range-row {
+    .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .range-row input[type="range"] { flex: 1; }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-top: 6px;
-    }
-
-    .badge-ok { background: #ecfdf3; color: var(--ok); }
-    .badge-warn { background: #fffaeb; color: var(--warn); }
-
-    .scenarios {
-      display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+    }
+
+    /* Main Split Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Sandbox Card (Main Area) */
+    .sandbox-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .scenarios-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-low);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .scenarios-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--md-text-muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .chip {
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-container-lowest);
+      color: var(--md-text);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--md-secondary-container);
+      border-color: var(--md-primary);
+      color: var(--md-on-secondary-container);
     }
 
     .transcript {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      min-height: 260px;
-      max-height: 440px;
-      overflow-y: auto;
-      padding: 4px 2px;
+      gap: 16px;
+      background: var(--md-surface-container-lowest);
     }
 
     .msg {
-      max-width: 82%;
-      padding: 12px 14px;
-      border-radius: 12px;
+      max-width: 78%;
+      padding: 14px 18px;
+      border-radius: 18px;
       font-size: 0.98rem;
+      line-height: 1.5;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
     .msg-user {
       align-self: flex-end;
-      background: var(--accent-soft);
-      border: 1px solid #cce3de;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-bottom-right-radius: 4px;
     }
 
     .msg-ai {
       align-self: flex-start;
-      background: #f8fafc;
-      border: 1px solid var(--border);
+      background: var(--md-surface-container);
+      color: var(--md-text);
+      border-bottom-left-radius: 4px;
     }
 
     .msg-meta {
-      font-size: 0.75rem;
-      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       margin-bottom: 4px;
-      font-weight: 600;
+      opacity: 0.75;
     }
 
-    .controls {
-      display: flex;
-      gap: 10px;
+    .badge {
+      display: inline-flex;
       align-items: center;
-      margin-top: 14px;
-      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-top: 8px;
     }
 
-    .controls input[type="text"] { flex: 1; min-width: 200px; }
+    .badge-ok { background: var(--md-ok-container); color: var(--md-ok); }
+    .badge-warn { background: var(--md-warn-container); color: var(--md-warn); }
 
-    .status {
-      font-size: 0.85rem;
-      color: var(--muted);
+    /* Composer Area */
+    .composer {
+      padding: 14px 20px 16px;
+      border-top: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-low);
+      flex-shrink: 0;
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .text-composer {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-pill);
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: var(--md-surface-container-lowest);
+      color: var(--md-text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .text-composer:focus {
+      border-color: var(--md-primary);
+      box-shadow: 0 0 0 3px rgba(0, 106, 96, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-container-lowest);
+      color: var(--md-text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { background: var(--md-surface-container); }
+
+    .btn-primary {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+
+    .btn-primary:hover { background: var(--md-primary-hover); }
+
+    .btn-tonal {
+      background: var(--md-secondary-container);
+      border-color: transparent;
+      color: var(--md-on-secondary-container);
+    }
+
+    .btn-tonal:hover { filter: brightness(0.96); }
+
+    .btn-mic {
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-weight: 500;
+      font-size: 0.92rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-1);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-mic:hover { background: var(--md-primary-hover); }
+
+    .btn-mic.listening {
+      background: var(--md-error);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(186, 26, 26, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(186, 26, 26, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(186, 26, 26, 0); }
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      color: var(--md-text-muted);
       margin-top: 8px;
       min-height: 1.2em;
+      padding-left: 6px;
     }
 
-    .status.error { color: var(--danger); font-weight: 600; }
-    .hidden { display: none; }
-    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .status-bar.error {
+      color: var(--md-error);
+      font-weight: 500;
+    }
+
+    /* Right Side Panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-low);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 14px 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--md-text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab-btn:hover { background: var(--md-surface-container); }
+
+    .tab-btn.active {
+      color: var(--md-primary);
+      font-weight: 700;
+      border-bottom-color: var(--md-primary);
+      background: var(--md-surface-container-lowest);
+    }
+
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-content.hidden { display: none; }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--md-primary);
+      margin: 0 0 10px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--md-text);
+    }
+
+    .lock-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--md-surface-container);
+      color: var(--md-text-muted);
+      transition: all 0.15s;
+    }
+
+    .lock-pill.locked {
+      background: var(--md-ok-container);
+      color: var(--md-ok);
+    }
+
+    .lock-pill.dirty {
+      background: var(--md-warn-container);
+      color: var(--md-warn);
+    }
+
+    .md-input, .md-select, .md-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--md-surface-container-lowest);
+      color: var(--md-text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .md-input:focus, .md-select:focus, .md-textarea:focus {
+      border-color: var(--md-primary);
+      box-shadow: 0 0 0 3px rgba(0, 106, 96, 0.12);
+    }
+
+    .md-input.dirty {
+      border-color: var(--md-warn);
+    }
+
+    .helper {
+      font-size: 0.74rem;
+      color: var(--md-text-muted);
+      margin-top: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--md-outline-variant);
+      margin: 2px 0;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--md-primary);
+    }
+
+    .slider-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--md-primary);
+      min-width: 42px;
+      text-align: right;
+    }
+
+    .rules-textarea {
+      flex: 1;
+      min-height: 360px;
+      resize: vertical;
+      line-height: 1.55;
+      font-size: 0.88rem;
+    }
+
+    .rules-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Responsive Mobile Stack */
+    @media (max-width: 960px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .transcript {
+        min-height: 320px;
+        max-height: 55vh;
+      }
+      .rules-textarea {
+        min-height: 220px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>CareVoice Sandbox</h1>
-        <p>2-way voice tone tester for your healthcare companion</p>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🩺</div>
+        <div>
+          <h1>CareVoice Sandbox</h1>
+          <p>2-way healthcare companion voice &amp; tone tester</p>
+        </div>
       </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn" id="toggleSettingsBtn">Settings</button>
+      <div class="top-actions">
+        <button class="btn btn-tonal" id="stopAudioBtn">Stop Voice</button>
         <button class="btn" id="clearChatBtn">Clear Chat</button>
       </div>
     </header>
 
-    <section class="panel" id="settingsPanel">
-      <div class="settings-grid">
-        <div>
-          <label for="apiKeyInput">Gemini API Key (Required)</label>
-          <input
-            type="password"
-            id="apiKeyInput"
-            placeholder="Paste your Gemini API key here"
-            autocomplete="off"
-          />
-          <div class="hint">Saved locally in your browser only.</div>
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Dedicated Sandbox -->
+      <section class="sandbox-card" aria-label="Voice test sandbox">
+        <div class="scenarios-bar">
+          <span class="scenarios-label">Test Scenarios</span>
+          <button class="chip" data-prompt="Hey, I forgot if I took my blood pressure pill this morning.">Missed Med</button>
+          <button class="chip" data-prompt="I just stood up and felt a little dizzy for a second.">Dizziness</button>
+          <button class="chip" data-prompt="I'm having trouble falling asleep because I'm worried about my appointment tomorrow.">Late-Night Worry</button>
+          <button class="chip" data-prompt="I got back from the doctor and honestly I didn't understand half of what they said.">Post-Appointment</button>
         </div>
 
-        <div>
-          <label for="elevenKeyInput">ElevenLabs API Key (sk_bed19c77e39f6ce9271fdb8a4d08bbe0074a21bbd7931a24)</label>
-          <input
-            type="password"
-            id="elevenKeyInput"
-            placeholder="Leave blank for free browser voice"
-            autocomplete="off"
-          />
-          <div class="hint">Saved locally in your browser only.</div>
-        </div>
-
-        <div>
-          <label for="elevenVoiceId">ElevenLabs Voice ID (Optional)</label>
-          <input
-            type="text"
-            id="elevenVoiceId"
-            value="EXAVITQu4vr4xnSDxMaL"
-            placeholder="Default: Sarah (warm, steady)"
-          />
-          <div class="hint">Find other IDs in your ElevenLabs Voice Library.</div>
-        </div>
-      </div>
-
-      <div class="settings-grid">
-        <div>
-          <label for="voiceSelect">Browser Voice (Fallback / Free)</label>
-          <select id="voiceSelect">
-            <option value="">Loading voices...</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="rateInput">Speaking Rate: <span id="rateVal">0.92x</span></label>
-          <div class="range-row">
-            <input type="range" id="rateInput" min="0.75" max="1.2" step="0.01" value="0.92" />
+        <div class="transcript" id="transcript">
+          <div class="msg msg-ai">
+            <div class="msg-meta">CareVoice</div>
+            <div>Hey there. Tap the microphone or type a message below when you're ready to test.</div>
           </div>
         </div>
 
-        <div>
-          <label for="pitchInput">Voice Pitch: <span id="pitchVal">0.95</span></label>
-          <div class="range-row">
-            <input type="range" id="pitchInput" min="0.7" max="1.2" step="0.01" value="0.95" />
+        <div class="composer">
+          <div class="composer-row">
+            <button class="btn-mic" id="micBtn">🎤 Speak</button>
+            <input
+              type="text"
+              id="textInput"
+              class="text-composer"
+              placeholder="Or type what the user says and press Enter..."
+            />
+            <button class="btn btn-primary" id="sendBtn">Send</button>
+          </div>
+          <div class="status-bar" id="statusText"></div>
+        </div>
+      </section>
+
+      <!-- Right: Voice Controls & LLM Rules Sidebar -->
+      <aside class="side-panel" aria-label="Voice controls and LLM rules">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" id="tabVoiceBtn" role="tab" aria-selected="true">Voice &amp; Keys</button>
+          <button class="tab-btn" id="tabRulesBtn" role="tab" aria-selected="false">LLM Rules</button>
+        </div>
+
+        <!-- Tab 1: Voice & Keys -->
+        <div class="panel-content" id="panelVoice">
+          <div>
+            <h2 class="section-title">API Keys (Press Enter to Lock In)</h2>
+
+            <div class="field">
+              <div class="field-header">
+                <label for="apiKeyInput">Gemini API Key (Required)</label>
+                <span class="lock-pill" id="geminiLockPill">Not set</span>
+              </div>
+              <input
+                type="password"
+                id="apiKeyInput"
+                class="md-input"
+                placeholder="Paste key and press Enter"
+                autocomplete="off"
+              />
+              <div class="helper">Stored locally in your browser only.</div>
+            </div>
+
+            <div class="field">
+              <div class="field-header">
+                <label for="elevenKeyInput">ElevenLabs API Key (Optional)</label>
+                <span class="lock-pill" id="elevenLockPill">Not set</span>
+              </div>
+              <input
+                type="password"
+                id="elevenKeyInput"
+                class="md-input"
+                placeholder="Paste key and press Enter"
+                autocomplete="off"
+              />
+              <div class="helper">Leave empty to use free browser voices.</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <h2 class="section-title">ElevenLabs Voice</h2>
+
+            <div class="field">
+              <div class="field-header">
+                <label for="elevenVoiceId">Voice ID</label>
+                <span class="lock-pill locked" id="voiceLockPill">Locked</span>
+              </div>
+              <input
+                type="text"
+                id="elevenVoiceId"
+                class="md-input"
+                value="EXAVITQu4vr4xnSDxMaL"
+                placeholder="Paste Voice ID and press Enter"
+              />
+              <div class="helper">Press <strong>Enter</strong> to lock in and play a quick preview.</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <h2 class="section-title">Browser Voice (Fallback)</h2>
+
+            <div class="field">
+              <label for="voiceSelect" style="display:block; margin-bottom:6px;">System Voice</label>
+              <select id="voiceSelect" class="md-select">
+                <option value="">Loading voices...</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rateInput" style="display:block; margin-bottom:6px;">Speaking Rate</label>
+              <div class="slider-wrap">
+                <input type="range" id="rateInput" min="0.75" max="1.2" step="0.01" value="0.92" />
+                <span class="slider-val" id="rateVal">0.92x</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pitchInput" style="display:block; margin-bottom:6px;">Voice Pitch</label>
+              <div class="slider-wrap">
+                <input type="range" id="pitchInput" min="0.7" max="1.2" step="0.01" value="0.95" />
+                <span class="slider-val" id="pitchVal">0.95</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div>
-        <label for="systemPromptInput">System Prompt (Persona &amp; Tone Rules)</label>
-        <textarea id="systemPromptInput">You are a caring, steady voice companion on a healthcare platform. Think of yourself as the thoughtful adult child or trusted caretaker the user can rely on: warm, attentive, grounded, and respectful.
+        <!-- Tab 2: LLM Rules -->
+        <div class="panel-content hidden" id="panelRules">
+          <div style="display:flex; flex-direction:column; flex:1;">
+            <div class="field-header">
+              <h2 class="section-title" style="margin:0;">Persona &amp; Tone Rules</h2>
+              <span class="lock-pill locked" id="rulesStatusPill">Live</span>
+            </div>
+            <p class="helper" style="margin:0 0 10px;">
+              Edits apply immediately to the next message you send. Saved automatically in your browser.
+            </p>
+            <textarea id="systemPromptInput" class="md-textarea rules-textarea"></textarea>
+            <div class="rules-footer">
+              <button class="btn" id="resetRulesBtn">Reset Defaults</button>
+              <span class="helper" id="rulesCharCount" style="margin:0;"></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_RULES = `You are a caring, steady voice companion on a healthcare platform. Think of yourself as the thoughtful adult child or trusted caretaker the user can rely on: warm, attentive, grounded, and respectful.
 
 VOICE & TONE RULES:
 1. Keep responses short and conversational—usually 1 to 2 brief sentences. Never lecture or give walls of information.
@@ -311,54 +704,43 @@ VOICE & TONE RULES:
 4. Ask only ONE question at a time. Wait for their answer before moving on.
 5. Lead with brief empathy if they share something hard ("That sounds exhausting"), then offer one clear, practical next step.
 6. If you don't have enough context or something sounds urgent, stay calm, ask a clarifying safety question, and offer to connect them with their doctor or a real person.
-7. Never use markdown, bullet points, or emojis, as your output is spoken aloud.</textarea>
-      </div>
-    </section>
+7. Never use markdown, bullet points, or emojis, as your output is spoken aloud.`;
 
-    <section class="panel">
-      <div class="scenarios">
-        <button class="btn" data-prompt="Hey, I forgot if I took my blood pressure pill this morning.">Missed Med Check-in</button>
-        <button class="btn" data-prompt="I just stood up and felt a little dizzy for a second.">Dizziness Symptom</button>
-        <button class="btn" data-prompt="I'm having trouble falling asleep because I'm worried about my appointment tomorrow.">Late-Night Worry</button>
-        <button class="btn" data-prompt="I got back from the doctor and honestly I didn't understand half of what they said.">Post-Appointment Debrief</button>
-      </div>
-
-      <div class="transcript" id="transcript">
-        <div class="msg msg-ai">
-          <div class="msg-meta">CareVoice</div>
-          <div>Hey there. Tap the microphone or type a message below when you're ready to test.</div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button class="btn-mic" id="micBtn">🎤 Speak</button>
-        <input type="text" id="textInput" placeholder="Or type what the user says and press Enter..." />
-        <button class="btn btn-primary" id="sendBtn">Send</button>
-        <button class="btn" id="stopAudioBtn">Stop Voice</button>
-      </div>
-      <div class="status" id="statusText"></div>
-    </section>
-  </div>
-
-  <script>
+    // Elements
     const apiKeyInput = document.getElementById('apiKeyInput');
     const elevenKeyInput = document.getElementById('elevenKeyInput');
     const elevenVoiceId = document.getElementById('elevenVoiceId');
+    const geminiLockPill = document.getElementById('geminiLockPill');
+    const elevenLockPill = document.getElementById('elevenLockPill');
+    const voiceLockPill = document.getElementById('voiceLockPill');
+
     const voiceSelect = document.getElementById('voiceSelect');
     const rateInput = document.getElementById('rateInput');
     const rateVal = document.getElementById('rateVal');
     const pitchInput = document.getElementById('pitchInput');
     const pitchVal = document.getElementById('pitchVal');
+
     const systemPromptInput = document.getElementById('systemPromptInput');
-    const settingsPanel = document.getElementById('settingsPanel');
-    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const resetRulesBtn = document.getElementById('resetRulesBtn');
+    const rulesCharCount = document.getElementById('rulesCharCount');
+
+    const tabVoiceBtn = document.getElementById('tabVoiceBtn');
+    const tabRulesBtn = document.getElementById('tabRulesBtn');
+    const panelVoice = document.getElementById('panelVoice');
+    const panelRules = document.getElementById('panelRules');
+
     const clearChatBtn = document.getElementById('clearChatBtn');
+    const stopAudioBtn = document.getElementById('stopAudioBtn');
     const transcript = document.getElementById('transcript');
     const textInput = document.getElementById('textInput');
     const sendBtn = document.getElementById('sendBtn');
     const micBtn = document.getElementById('micBtn');
-    const stopAudioBtn = document.getElementById('stopAudioBtn');
     const statusText = document.getElementById('statusText');
+
+    // Locked values used by API calls
+    let lockedGeminiKey = localStorage.getItem('gemini_api_key') || '';
+    let lockedElevenKey = localStorage.getItem('elevenlabs_api_key') || '';
+    let lockedVoiceId = localStorage.getItem('elevenlabs_voice_id') || 'EXAVITQu4vr4xnSDxMaL';
 
     let conversationHistory = [];
     let recognition = null;
@@ -366,34 +748,129 @@ VOICE & TONE RULES:
     let availableVoices = [];
     let currentAudio = null;
 
-    if (localStorage.getItem('gemini_api_key')) {
-      apiKeyInput.value = localStorage.getItem('gemini_api_key');
-    }
-    if (localStorage.getItem('elevenlabs_api_key')) {
-      elevenKeyInput.value = localStorage.getItem('elevenlabs_api_key');
-    }
-    if (localStorage.getItem('elevenlabs_voice_id')) {
-      elevenVoiceId.value = localStorage.getItem('elevenlabs_voice_id');
+    // Tab switching
+    function switchTab(tab) {
+      const isVoice = tab === 'voice';
+      tabVoiceBtn.classList.toggle('active', isVoice);
+      tabVoiceBtn.setAttribute('aria-selected', isVoice);
+      tabRulesBtn.classList.toggle('active', !isVoice);
+      tabRulesBtn.setAttribute('aria-selected', !isVoice);
+      panelVoice.classList.toggle('hidden', !isVoice);
+      panelRules.classList.toggle('hidden', isVoice);
     }
 
-    apiKeyInput.addEventListener('input', (e) => {
-      localStorage.setItem('gemini_api_key', e.target.value.trim());
+    tabVoiceBtn.addEventListener('click', () => switchTab('voice'));
+    tabRulesBtn.addEventListener('click', () => switchTab('rules'));
+
+    // Pill state helper
+    function updatePill(pill, input, state, label) {
+      pill.textContent = label;
+      pill.classList.remove('locked', 'dirty');
+      input.classList.remove('dirty');
+      if (state === 'locked') pill.classList.add('locked');
+      if (state === 'dirty') {
+        pill.classList.add('dirty');
+        input.classList.add('dirty');
+      }
+    }
+
+    // Initialize inputs from localStorage
+    if (lockedGeminiKey) {
+      apiKeyInput.value = lockedGeminiKey;
+      updatePill(geminiLockPill, apiKeyInput, 'locked', 'Locked');
+    }
+    if (lockedElevenKey) {
+      elevenKeyInput.value = lockedElevenKey;
+      updatePill(elevenLockPill, elevenKeyInput, 'locked', 'Locked');
+    }
+    elevenVoiceId.value = lockedVoiceId;
+    updatePill(voiceLockPill, elevenVoiceId, 'locked', 'Locked');
+
+    // Enter-to-lock handlers
+    function wireLockInput(input, pill, storageKey, getLocked, setLocked, onLock) {
+      input.addEventListener('input', () => {
+        const val = input.value.trim();
+        if (val === getLocked()) {
+          updatePill(pill, input, val ? 'locked' : 'empty', val ? 'Locked' : 'Not set');
+        } else {
+          updatePill(pill, input, 'dirty', 'Press Enter');
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = input.value.trim();
+          setLocked(val);
+          if (val) {
+            localStorage.setItem(storageKey, val);
+            updatePill(pill, input, 'locked', 'Locked');
+          } else {
+            localStorage.removeItem(storageKey);
+            updatePill(pill, input, 'empty', 'Not set');
+          }
+          if (onLock) onLock(val);
+        }
+      });
+    }
+
+    wireLockInput(
+      apiKeyInput,
+      geminiLockPill,
+      'gemini_api_key',
+      () => lockedGeminiKey,
+      (v) => { lockedGeminiKey = v; },
+      (v) => setStatus(v ? 'Gemini API key locked in.' : 'Gemini API key cleared.')
+    );
+
+    wireLockInput(
+      elevenKeyInput,
+      elevenLockPill,
+      'elevenlabs_api_key',
+      () => lockedElevenKey,
+      (v) => { lockedElevenKey = v; },
+      (v) => setStatus(v ? 'ElevenLabs API key locked in.' : 'ElevenLabs key cleared — using browser voice.')
+    );
+
+    wireLockInput(
+      elevenVoiceId,
+      voiceLockPill,
+      'elevenlabs_voice_id',
+      () => lockedVoiceId,
+      (v) => { lockedVoiceId = v || 'EXAVITQu4vr4xnSDxMaL'; },
+      (v) => {
+        const id = v || 'EXAVITQu4vr4xnSDxMaL';
+        if (!v) {
+          elevenVoiceId.value = id;
+          updatePill(voiceLockPill, elevenVoiceId, 'locked', 'Locked');
+        }
+        setStatus(`Voice ID locked (${id}). Playing preview...`);
+        speakText("Hey there. This is how I sound now.");
+      }
+    );
+
+    // LLM Rules initialization & persistence
+    const savedRules = localStorage.getItem('carevoice_llm_rules');
+    systemPromptInput.value = savedRules || DEFAULT_RULES;
+
+    function updateRulesCount() {
+      rulesCharCount.textContent = `${systemPromptInput.value.length} chars`;
+    }
+    updateRulesCount();
+
+    systemPromptInput.addEventListener('input', () => {
+      localStorage.setItem('carevoice_llm_rules', systemPromptInput.value);
+      updateRulesCount();
     });
-    elevenKeyInput.addEventListener('input', (e) => {
-      localStorage.setItem('elevenlabs_api_key', e.target.value.trim());
+
+    resetRulesBtn.addEventListener('click', () => {
+      systemPromptInput.value = DEFAULT_RULES;
+      localStorage.setItem('carevoice_llm_rules', DEFAULT_RULES);
+      updateRulesCount();
+      setStatus('LLM rules reset to defaults.');
     });
-    elevenVoiceId.addEventListener('input', (e) => {
-      localStorage.setItem('elevenlabs_voice_id', e.target.value.trim());
-    });
-elevenVoiceId.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    const id = e.target.value.trim();
-    localStorage.setItem('elevenlabs_voice_id', id);
-    setStatus(`Voice ID saved (${id || 'default'}). Playing preview...`);
-    speakText("Hey there. This is how I sound now.");
-  }
-});
+
+    // Browser voice dropdown
     function loadVoices() {
       availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
       voiceSelect.innerHTML = '';
@@ -426,10 +903,6 @@ elevenVoiceId.addEventListener('keydown', (e) => {
       pitchVal.textContent = Number(pitchInput.value).toFixed(2);
     });
 
-    toggleSettingsBtn.addEventListener('click', () => {
-      settingsPanel.classList.toggle('hidden');
-    });
-
     function stopAllAudio() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       if (currentAudio) {
@@ -453,200 +926,3 @@ elevenVoiceId.addEventListener('keydown', (e) => {
     });
 
     document.querySelectorAll('[data-prompt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        handleUserMessage(btn.getAttribute('data-prompt'));
-      });
-    });
-
-    sendBtn.addEventListener('click', () => {
-      const text = textInput.value.trim();
-      if (text) {
-        textInput.value = '';
-        handleUserMessage(text);
-      }
-    });
-
-    textInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        sendBtn.click();
-      }
-    });
-
-    function setStatus(msg, isError = false) {
-      statusText.textContent = msg;
-      statusText.classList.toggle('error', isError);
-    }
-
-    function appendMessage(role, text) {
-      const div = document.createElement('div');
-      div.className = `msg ${role === 'user' ? 'msg-user' : 'msg-ai'}`;
-
-      const meta = document.createElement('div');
-      meta.className = 'msg-meta';
-      meta.textContent = role === 'user' ? 'User' : 'CareVoice';
-      div.appendChild(meta);
-
-      const body = document.createElement('div');
-      body.textContent = text;
-      div.appendChild(body);
-
-      if (role === 'ai') {
-        const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-        const badge = document.createElement('span');
-        badge.className = `badge ${wordCount <= 30 ? 'badge-ok' : 'badge-warn'}`;
-        badge.textContent = wordCount <= 30
-          ? `${wordCount} words • Concise`
-          : `${wordCount} words • Slightly long`;
-        div.appendChild(badge);
-      }
-
-      transcript.appendChild(div);
-      transcript.scrollTop = transcript.scrollHeight;
-    }
-
-    async function speakText(text) {
-      stopAllAudio();
-      const elevenKey = elevenKeyInput.value.trim();
-      const voiceId = elevenVoiceId.value.trim() || 'EXAVITQu4vr4xnSDxMaL';
-
-      if (elevenKey) {
-        try {
-          setStatus('Generating ElevenLabs voice...');
-          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
-            method: 'POST',
-            headers: {
-              'xi-api-key': elevenKey,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              text,
-              model_id: 'eleven_flash_v2_5'
-            })
-          });
-
-          if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(`ElevenLabs HTTP ${res.status}: ${errText}`);
-          }
-
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          currentAudio = new Audio(url);
-          currentAudio.onended = () => setStatus('');
-          await currentAudio.play();
-          setStatus('');
-          return;
-        } catch (err) {
-          setStatus(`ElevenLabs error (falling back to browser voice): ${err.message}`, true);
-        }
-      }
-
-      if (!('speechSynthesis' in window)) return;
-      const utterance = new SpeechSynthesisUtterance(text);
-      const selected = availableVoices.find(v => v.name === voiceSelect.value);
-      if (selected) utterance.voice = selected;
-      utterance.rate = parseFloat(rateInput.value) || 0.92;
-      utterance.pitch = parseFloat(pitchInput.value) || 0.95;
-      window.speechSynthesis.speak(utterance);
-    }
-
-    async function handleUserMessage(userText) {
-      const apiKey = apiKeyInput.value.trim();
-      if (!apiKey) {
-        settingsPanel.classList.remove('hidden');
-        apiKeyInput.focus();
-        setStatus('Please paste your Gemini API key in Settings first.', true);
-        return;
-      }
-
-      appendMessage('user', userText);
-      conversationHistory.push({
-        role: 'user',
-        parts: [{ text: userText }]
-      });
-
-      setStatus('CareVoice is thinking...');
-
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: systemPromptInput.value.trim() }]
-              },
-              contents: conversationHistory
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          const errMsg = data?.error?.message || `HTTP ${response.status}`;
-          throw new Error(errMsg);
-        }
-
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!reply) throw new Error('Empty response from Gemini.');
-
-        conversationHistory.push({
-          role: 'model',
-          parts: [{ text: reply }]
-        });
-
-        appendMessage('ai', reply);
-        setStatus('');
-        speakText(reply);
-      } catch (err) {
-        setStatus(`Could not reach Gemini: ${err.message}`, true);
-      }
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add('listening');
-        micBtn.textContent = '⏹ Listening...';
-        setStatus('Listening—speak now.');
-      };
-
-      recognition.onresult = (event) => {
-        handleUserMessage(event.results[0][0].transcript);
-      };
-
-      recognition.onerror = (event) => {
-        setStatus(`Microphone error: ${event.error}`, true);
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove('listening');
-        micBtn.textContent = '🎤 Speak';
-      };
-
-      micBtn.addEventListener('click', () => {
-        stopAllAudio();
-        if (isListening) {
-          recognition.stop();
-        } else {
-          recognition.start();
-        }
-      });
-    } else {
-      micBtn.disabled = true;
-      micBtn.textContent = 'Mic unsupported';
-      setStatus('Your browser does not support voice input. Please use Chrome or Edge, or type below.', true);
-    }
-  </script>
-</body>
-</html>
