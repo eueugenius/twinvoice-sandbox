@@ -385,7 +385,15 @@ VOICE & TONE RULES:
     elevenVoiceId.addEventListener('input', (e) => {
       localStorage.setItem('elevenlabs_voice_id', e.target.value.trim());
     });
-
+elevenVoiceId.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const id = e.target.value.trim();
+    localStorage.setItem('elevenlabs_voice_id', id);
+    setStatus(`Voice ID saved (${id || 'default'}). Playing preview...`);
+    speakText("Hey there. This is how I sound now.");
+  }
+});
     function loadVoices() {
       availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
       voiceSelect.innerHTML = '';
