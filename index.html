@@ -126,6 +126,7 @@
 
     input[type="text"],
     input[type="password"],
+    select,
     textarea {
       width: 100%;
       padding: 9px 10px;
@@ -243,14 +244,45 @@
     <section class="panel" id="settingsPanel">
       <div class="settings-grid">
         <div>
-          <label for="apiKeyInput">Gemini API Key</label>
+          <label for="apiKeyInput">Gemini API Key (Required)</label>
           <input
             type="password"
             id="apiKeyInput"
             placeholder="Paste your Gemini API key here"
             autocomplete="off"
           />
-          <div class="hint">Saved locally in your browser only. Never uploaded to GitHub.</div>
+          <div class="hint">Saved locally in your browser only.</div>
+        </div>
+
+        <div>
+          <label for="elevenKeyInput">ElevenLabs API Key (sk_bed19c77e39f6ce9271fdb8a4d08bbe0074a21bbd7931a24)</label>
+          <input
+            type="password"
+            id="elevenKeyInput"
+            placeholder="Leave blank for free browser voice"
+            autocomplete="off"
+          />
+          <div class="hint">Saved locally in your browser only.</div>
+        </div>
+
+        <div>
+          <label for="elevenVoiceId">ElevenLabs Voice ID (Optional)</label>
+          <input
+            type="text"
+            id="elevenVoiceId"
+            value="EXAVITQu4vr4xnSDxMaL"
+            placeholder="Default: Sarah (warm, steady)"
+          />
+          <div class="hint">Find other IDs in your ElevenLabs Voice Library.</div>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div>
+          <label for="voiceSelect">Browser Voice (Fallback / Free)</label>
+          <select id="voiceSelect">
+            <option value="">Loading voices...</option>
+          </select>
         </div>
 
         <div>
@@ -310,6 +342,9 @@ VOICE & TONE RULES:
 
   <script>
     const apiKeyInput = document.getElementById('apiKeyInput');
+    const elevenKeyInput = document.getElementById('elevenKeyInput');
+    const elevenVoiceId = document.getElementById('elevenVoiceId');
+    const voiceSelect = document.getElementById('voiceSelect');
     const rateInput = document.getElementById('rateInput');
     const rateVal = document.getElementById('rateVal');
     const pitchInput = document.getElementById('pitchInput');
@@ -328,14 +363,52 @@ VOICE & TONE RULES:
     let conversationHistory = [];
     let recognition = null;
     let isListening = false;
+    let availableVoices = [];
+    let currentAudio = null;
 
-    // Load saved API key from this browser
-    const savedKey = localStorage.getItem('gemini_api_key');
-    if (savedKey) apiKeyInput.value = savedKey;
+    if (localStorage.getItem('gemini_api_key')) {
+      apiKeyInput.value = localStorage.getItem('gemini_api_key');
+    }
+    if (localStorage.getItem('elevenlabs_api_key')) {
+      elevenKeyInput.value = localStorage.getItem('elevenlabs_api_key');
+    }
+    if (localStorage.getItem('elevenlabs_voice_id')) {
+      elevenVoiceId.value = localStorage.getItem('elevenlabs_voice_id');
+    }
 
     apiKeyInput.addEventListener('input', (e) => {
       localStorage.setItem('gemini_api_key', e.target.value.trim());
     });
+    elevenKeyInput.addEventListener('input', (e) => {
+      localStorage.setItem('elevenlabs_api_key', e.target.value.trim());
+    });
+    elevenVoiceId.addEventListener('input', (e) => {
+      localStorage.setItem('elevenlabs_voice_id', e.target.value.trim());
+    });
+
+    function loadVoices() {
+      availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+      voiceSelect.innerHTML = '';
+
+      availableVoices.forEach((voice) => {
+        const opt = document.createElement('option');
+        opt.value = voice.name;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      const preferred = availableVoices.find(v =>
+        /Natural|Aria|Jenny|Ava|Samantha|Google US English/i.test(v.name)
+      );
+      if (preferred) voiceSelect.value = preferred.name;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
 
     rateInput.addEventListener('input', () => {
       rateVal.textContent = `${Number(rateInput.value).toFixed(2)}x`;
@@ -349,9 +422,19 @@ VOICE & TONE RULES:
       settingsPanel.classList.toggle('hidden');
     });
 
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+    }
+
+    stopAudioBtn.addEventListener('click', stopAllAudio);
+
     clearChatBtn.addEventListener('click', () => {
       conversationHistory = [];
-      window.speechSynthesis.cancel();
+      stopAllAudio();
       transcript.innerHTML = `
         <div class="msg msg-ai">
           <div class="msg-meta">CareVoice</div>
@@ -361,14 +444,9 @@ VOICE & TONE RULES:
       setStatus('');
     });
 
-    stopAudioBtn.addEventListener('click', () => {
-      window.speechSynthesis.cancel();
-    });
-
     document.querySelectorAll('[data-prompt]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const prompt = btn.getAttribute('data-prompt');
-        handleUserMessage(prompt);
+        handleUserMessage(btn.getAttribute('data-prompt'));
       });
     });
 
@@ -419,10 +497,47 @@ VOICE & TONE RULES:
       transcript.scrollTop = transcript.scrollHeight;
     }
 
-    function speakText(text) {
+    async function speakText(text) {
+      stopAllAudio();
+      const elevenKey = elevenKeyInput.value.trim();
+      const voiceId = elevenVoiceId.value.trim() || 'EXAVITQu4vr4xnSDxMaL';
+
+      if (elevenKey) {
+        try {
+          setStatus('Generating ElevenLabs voice...');
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+            method: 'POST',
+            headers: {
+              'xi-api-key': elevenKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              text,
+              model_id: 'eleven_flash_v2_5'
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`ElevenLabs HTTP ${res.status}: ${errText}`);
+          }
+
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          currentAudio = new Audio(url);
+          currentAudio.onended = () => setStatus('');
+          await currentAudio.play();
+          setStatus('');
+          return;
+        } catch (err) {
+          setStatus(`ElevenLabs error (falling back to browser voice): ${err.message}`, true);
+        }
+      }
+
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
+      const selected = availableVoices.find(v => v.name === voiceSelect.value);
+      if (selected) utterance.voice = selected;
       utterance.rate = parseFloat(rateInput.value) || 0.92;
       utterance.pitch = parseFloat(pitchInput.value) || 0.95;
       window.speechSynthesis.speak(utterance);
@@ -476,14 +591,13 @@ VOICE & TONE RULES:
         });
 
         appendMessage('ai', reply);
-        speakText(reply);
         setStatus('');
+        speakText(reply);
       } catch (err) {
         setStatus(`Could not reach Gemini: ${err.message}`, true);
       }
     }
 
-    // Speech Recognition setup
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
@@ -499,8 +613,7 @@ VOICE & TONE RULES:
       };
 
       recognition.onresult = (event) => {
-        const spokenText = event.results[0][0].transcript;
-        handleUserMessage(spokenText);
+        handleUserMessage(event.results[0][0].transcript);
       };
 
       recognition.onerror = (event) => {
@@ -514,7 +627,7 @@ VOICE & TONE RULES:
       };
 
       micBtn.addEventListener('click', () => {
-        window.speechSynthesis.cancel();
+        stopAllAudio();
         if (isListening) {
           recognition.stop();
         } else {
