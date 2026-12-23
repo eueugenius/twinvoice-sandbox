@@ -11,6 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
+    window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('gemini_api_key');
+  const box = document.getElementById('apiKeyInput');
+  if (saved && box) box.value = saved;
+});
     tailwind.config = {
       theme: {
         extend: {
@@ -626,7 +631,9 @@ VOICE & TONE RULES:
 
     // Fetch AI response from Gemini API with exponential backoff
     async function callGemini(history, systemPrompt) {
-      const apiKey = ""; // Provided automatically by the runtime environment
+      coconst apiKeyInput = document.getElementById('apiKeyInput');
+const apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
+if (apiKey) localStorage.setItem('gemini_api_key', apiKey); // Provided automatically by the runtime environment
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
       const payload = {
