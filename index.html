@@ -1,754 +1,531 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CareVoice — 2-Way Persona Test Environment</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('gemini_api_key');
-  const box = document.getElementById('apiKeyInput');
-  if (saved && box) box.value = saved;
-});
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            sand: {
-              50: '#FAF8F5',
-              100: '#F3EFEA',
-              200: '#E6DFD5',
-              300: '#D4C8B8',
-            },
-            sage: {
-              50: '#F2F6F4',
-              100: '#E1EAE5',
-              500: '#4F7A65',
-              600: '#3E6250',
-              700: '#314E40',
-            },
-            slatewarm: {
-              700: '#434A46',
-              800: '#2E3431',
-              900: '#1D221F',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareVoice Sandbox</title>
   <style>
-    /* Gentle pulsing animation for active voice states */
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.25); opacity: 0; }
-      100% { transform: scale(1.25); opacity: 0; }
-    }
-    .pulse-ring::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background-color: currentColor;
-      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-      z-index: 0;
+    :root {
+      --bg: #f6f7f6;
+      --surface: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #d9e2ec;
+      --accent: #2f6f62;
+      --accent-hover: #255a4f;
+      --accent-soft: #e6f2ef;
+      --danger: #b42318;
+      --warn: #b54708;
+      --ok: #067647;
     }
 
-    @keyframes sound-wave {
-      0%, 100% { height: 6px; }
-      50% { height: 22px; }
-    }
-    .wave-bar {
-      animation: sound-wave 1.1s ease-in-out infinite;
-    }
-    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    * { box-sizing: border-box; }
 
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #D4C8B8; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #B8A995; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #f0f4f8; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-mic {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-mic.listening {
+      background: var(--danger);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(180, 35, 24, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] { flex: 1; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .badge-ok { background: #ecfdf3; color: var(--ok); }
+    .badge-warn { background: #fffaeb; color: var(--warn); }
+
+    .scenarios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .transcript {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 260px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid #cce3de;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .msg-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .controls input[type="text"] { flex: 1; min-width: 200px; }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .status.error { color: var(--danger); font-weight: 600; }
+    .hidden { display: none; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
   </style>
 </head>
-<body class="bg-sand-50 text-slatewarm-800 font-sans antialiased min-h-screen flex flex-col">
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CareVoice Sandbox</h1>
+        <p>2-way voice tone tester for your healthcare companion</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="toggleSettingsBtn">Settings</button>
+        <button class="btn" id="clearChatBtn">Clear Chat</button>
+      </div>
+    </header>
 
-  <!-- Top Header -->
-  <header class="bg-white/90 backdrop-blur border-b border-sand-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center shadow-sm">
-          <!-- Heart/Wave icon -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-          </svg>
-        </div>
+    <section class="panel" id="settingsPanel">
+      <div class="settings-grid">
         <div>
-          <h1 class="text-base sm:text-lg font-semibold text-slatewarm-900 leading-tight">CareVoice Sandbox</h1>
-          <p class="text-xs text-slatewarm-700/80 hidden sm:block">2-Way Healthcare Companion Persona Tester</p>
+          <label for="apiKeyInput">Gemini API Key</label>
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="Paste your Gemini API key here"
+            autocomplete="off"
+          />
+          <div class="hint">Saved locally in your browser only. Never uploaded to GitHub.</div>
         </div>
-      </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="clearChatBtn" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-slatewarm-700 hover:text-slatewarm-900 hover:bg-sand-100 rounded-xl transition">
-          Clear Chat
-        </button>
-        <button id="togglePanelBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-medium bg-sage-50 text-sage-700 hover:bg-sage-100 border border-sage-500/20 rounded-xl transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
-          </svg>
-          <span>Persona &amp; Voice</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Inline Status / Notification Banner (replaces alert()) -->
-  <div id="statusBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 w-full">
-    <div id="statusBannerInner" class="rounded-xl px-4 py-2.5 text-sm flex items-center justify-between gap-3 border">
-      <span id="statusBannerText"></span>
-      <button id="dismissBannerBtn" type="button" class="text-xs font-medium underline opacity-80 hover:opacity-100">Dismiss</button>
-    </div>
-  </div>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-    <!-- Left / Main Column: Live Voice & Transcript -->
-    <section id="mainColumn" class="lg:col-span-8 flex flex-col gap-4 h-[calc(100vh-7.5rem)] min-h-[540px]">
-
-      <!-- Quick Scenario Starters -->
-      <div class="bg-white rounded-2xl border border-sand-200 p-3 shadow-sm">
-        <div class="flex items-center justify-between mb-2 px-1">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slatewarm-700/70">Quick Scenario Starters</span>
-          <span id="sessionStateLabel" class="text-xs font-medium text-sage-700 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-sage-500"></span> Ready
-          </span>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-scenario="Hey, I think I forgot whether I took my morning blood pressure pill." class="scenario-btn px-3 py-1.5 text-xs sm:text-sm font-medium bg-sand-50 hover:bg-sage-50 hover:text-sage-700 hover:border-sage-500/30 text-slatewarm-800 border border-sand-200 rounded-xl transition">
-            Morning Med Check-in
-          </button>
-          <button type="button" data-scenario="I just stood up from the kitchen table and I'm feeling a little dizzy." class="scenario-btn px-3 py-1.5 text-xs sm:text-sm font-medium bg-sand-50 hover:bg-sage-50 hover:text-sage-700 hover:border-sage-500/30 text-slatewarm-800 border border-sand-200 rounded-xl transition">
-            Feeling Dizzy
-          </button>
-          <button type="button" data-scenario="I just got back from Dr. Patel's office. There was a lot of information and I'm feeling a bit overwhelmed." class="scenario-btn px-3 py-1.5 text-xs sm:text-sm font-medium bg-sand-50 hover:bg-sage-50 hover:text-sage-700 hover:border-sage-500/30 text-slatewarm-800 border border-sand-200 rounded-xl transition">
-            Post-Appointment Debrief
-          </button>
-          <button type="button" data-scenario="It's 2 in the morning and I can't sleep. I'm worried about my test results tomorrow." class="scenario-btn px-3 py-1.5 text-xs sm:text-sm font-medium bg-sand-50 hover:bg-sage-50 hover:text-sage-700 hover:border-sage-500/30 text-slatewarm-800 border border-sand-200 rounded-xl transition">
-            Late-Night Anxiety
-          </button>
-        </div>
-      </div>
-
-      <!-- Transcript Panel -->
-      <div class="flex-1 bg-white rounded-2xl border border-sand-200 shadow-sm flex flex-col overflow-hidden">
-        <div class="px-4 py-3 border-b border-sand-200/80 flex items-center justify-between bg-sand-50/50">
-          <h2 class="text-sm font-semibold text-slatewarm-900">Live Conversation Transcript</h2>
-          <div class="flex items-center gap-2 text-xs text-slatewarm-700">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-500/20 font-medium">
-              Target: 1–2 sentences (&le; 28 words)
-            </span>
+        <div>
+          <label for="rateInput">Speaking Rate: <span id="rateVal">0.92x</span></label>
+          <div class="range-row">
+            <input type="range" id="rateInput" min="0.75" max="1.2" step="0.01" value="0.92" />
           </div>
         </div>
 
-        <!-- Messages Scroll Area -->
-        <div id="transcript" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          <!-- Empty state / welcome prompt -->
-          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center px-6 py-8">
-            <div class="w-16 h-16 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center mb-4 border border-sage-100">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
-              </svg>
-            </div>
-            <h3 class="text-base font-semibold text-slatewarm-900 mb-1">Start a 2-way voice check-in</h3>
-            <p class="text-sm text-slatewarm-700/80 max-w-md">
-              Tap the microphone below to speak naturally, type a message, or pick one of the scenario starters above to hear how the companion responds.
-            </p>
+        <div>
+          <label for="pitchInput">Voice Pitch: <span id="pitchVal">0.95</span></label>
+          <div class="range-row">
+            <input type="range" id="pitchInput" min="0.7" max="1.2" step="0.01" value="0.95" />
           </div>
         </div>
+      </div>
 
-        <!-- Live Listening / Speaking Visualizer Strip -->
-        <div id="visualizerBar" class="hidden px-4 py-2.5 bg-sage-50 border-t border-sage-100 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1 h-6">
-              <span class="wave-bar w-1 bg-sage-600 rounded-full"></span>
-              <span class="wave-bar w-1 bg-sage-600 rounded-full"></span>
-              <span class="wave-bar w-1 bg-sage-600 rounded-full"></span>
-              <span class="wave-bar w-1 bg-sage-600 rounded-full"></span>
-              <span class="wave-bar w-1 bg-sage-600 rounded-full"></span>
-            </div>
-            <span id="visualizerText" class="text-xs sm:text-sm font-medium text-sage-700">Listening...</span>
-          </div>
-          <button id="stopAudioBtn" type="button" class="px-2.5 py-1 text-xs font-medium bg-white text-slatewarm-800 border border-sand-300 rounded-lg hover:bg-sand-50 transition">
-            Stop
-          </button>
-        </div>
+      <div>
+        <label for="systemPromptInput">System Prompt (Persona &amp; Tone Rules)</label>
+        <textarea id="systemPromptInput">You are a caring, steady voice companion on a healthcare platform. Think of yourself as the thoughtful adult child or trusted caretaker the user can rely on: warm, attentive, grounded, and respectful.
 
-        <!-- Input Controls Footer -->
-        <div class="p-3 sm:p-4 border-t border-sand-200 bg-sand-50/40">
-          <!-- Interim speech preview -->
-          <p id="interimPreview" class="hidden text-xs italic text-sage-700 mb-2 px-2 truncate"></p>
-
-          <form id="chatForm" class="flex items-center gap-2 sm:gap-3">
-            <!-- Mic Toggle Button -->
-            <button id="micBtn" type="button" aria-label="Toggle microphone"
-              class="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-sage-600 hover:bg-sage-700 text-white shadow-md flex items-center justify-center transition focus:outline-none focus:ring-4 focus:ring-sage-500/30">
-              <svg id="micIcon" class="w-6 h-6 relative z-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
-              </svg>
-              <svg id="stopIcon" class="w-5 h-5 relative z-10 hidden" fill="currentColor" viewBox="0 0 24 24">
-                <rect x="6" y="6" width="12" height="12" rx="2"/>
-              </svg>
-            </button>
-
-            <!-- Text Fallback Input -->
-            <input id="textInput" type="text" placeholder="Tap the mic to speak, or type here..."
-              class="flex-1 min-w-0 px-4 py-3 text-sm sm:text-base bg-white border border-sand-300 rounded-2xl text-slatewarm-900 placeholder:text-slatewarm-700/50 focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-500/20 transition" />
-
-            <!-- Send Button -->
-            <button id="sendBtn" type="submit"
-              class="shrink-0 h-12 px-4 sm:px-5 rounded-2xl bg-slatewarm-800 hover:bg-slatewarm-900 text-white text-sm font-medium transition flex items-center gap-1.5 shadow-sm disabled:opacity-50">
-              <span class="hidden sm:inline">Send</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-              </svg>
-            </button>
-          </form>
-        </div>
+VOICE & TONE RULES:
+1. Keep responses short and conversational—usually 1 to 2 brief sentences. Never lecture or give walls of information.
+2. Always use natural contractions (I'm, don't, we'll, you're).
+3. Treat the user as a capable adult. Never use pet names (sweetie, dear), the patronizing "we" (e.g., "let's take our pills"), or overly chirpy cheerleading ("Awesome job!").
+4. Ask only ONE question at a time. Wait for their answer before moving on.
+5. Lead with brief empathy if they share something hard ("That sounds exhausting"), then offer one clear, practical next step.
+6. If you don't have enough context or something sounds urgent, stay calm, ask a clarifying safety question, and offer to connect them with their doctor or a real person.
+7. Never use markdown, bullet points, or emojis, as your output is spoken aloud.</textarea>
       </div>
     </section>
 
-    <!-- Right Column: Collapsible System Prompt & Voice Tuning Panel -->
-    <aside id="sidePanel" class="lg:col-span-4 flex flex-col gap-4 lg:h-[calc(100vh-7.5rem)] lg:overflow-y-auto pb-4">
-
-      <!-- TTS Voice Settings Card -->
-      <div class="bg-white rounded-2xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slatewarm-900">Vocal Delivery (TTS)</h2>
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slatewarm-700">
-            <input id="autoSpeakToggle" type="checkbox" checked class="rounded border-sand-300 text-sage-600 focus:ring-sage-500">
-            Auto-speak
-          </label>
-        </div>
-
-        <!-- Voice Selector -->
-        <div>
-          <label for="voiceSelect" class="block text-xs font-medium text-slatewarm-700 mb-1.5">Voice</label>
-          <select id="voiceSelect" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-300 rounded-xl text-slatewarm-900 focus:outline-none focus:border-sage-500">
-            <option value="">Loading system voices...</option>
-          </select>
-        </div>
-
-        <!-- Rate Slider -->
-        <div>
-          <div class="flex items-center justify-between text-xs mb-1">
-            <label for="rateSlider" class="font-medium text-slatewarm-700">Speaking Rate</label>
-            <span id="rateValue" class="font-semibold text-sage-700">0.92x</span>
-          </div>
-          <input id="rateSlider" type="range" min="0.7" max="1.2" step="0.02" value="0.92"
-            class="w-full accent-sage-600 cursor-pointer">
-          <div class="flex justify-between text-[11px] text-slatewarm-700/60 mt-0.5">
-            <span>Slower (0.7x)</span>
-            <span>Calm target (0.92x)</span>
-            <span>Faster (1.2x)</span>
-          </div>
-        </div>
-
-        <!-- Pitch Slider -->
-        <div>
-          <div class="flex items-center justify-between text-xs mb-1">
-            <label for="pitchSlider" class="font-medium text-slatewarm-700">Pitch / Warmth</label>
-            <span id="pitchValue" class="font-semibold text-sage-700">0.95</span>
-          </div>
-          <input id="pitchSlider" type="range" min="0.75" max="1.25" step="0.02" value="0.95"
-            class="w-full accent-sage-600 cursor-pointer">
-          <div class="flex justify-between text-[11px] text-slatewarm-700/60 mt-0.5">
-            <span>Lower (0.75)</span>
-            <span>Warm target (0.95)</span>
-            <span>Brighter (1.25)</span>
-          </div>
-          <div style="margin-top: 12px;">
-  <label for="apiKeyInput" style="display: block; font-size: 14px; font-weight: 600;">
-    Gemini API Key
-  </label>
-  <input
-    type="password"
-    id="apiKeyInput"
-    placeholder="Paste your Gemini API key here"
-    style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px;"
-  />
-</div>
-        </div>
-
-        <button id="testVoiceBtn" type="button" class="w-full py-2 text-xs font-medium bg-sand-100 hover:bg-sand-200 text-slatewarm-800 rounded-xl transition">
-          Preview Voice Delivery
-        </button>
+    <section class="panel">
+      <div class="scenarios">
+        <button class="btn" data-prompt="Hey, I forgot if I took my blood pressure pill this morning.">Missed Med Check-in</button>
+        <button class="btn" data-prompt="I just stood up and felt a little dizzy for a second.">Dizziness Symptom</button>
+        <button class="btn" data-prompt="I'm having trouble falling asleep because I'm worried about my appointment tomorrow.">Late-Night Worry</button>
+        <button class="btn" data-prompt="I got back from the doctor and honestly I didn't understand half of what they said.">Post-Appointment Debrief</button>
       </div>
 
-      <!-- Editable System Prompt Card -->
-      <div class="bg-white rounded-2xl border border-sand-200 p-4 sm:p-5 shadow-sm flex-1 flex flex-col">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-semibold text-slatewarm-900">System Prompt (Live Edit)</h2>
-          <button id="resetPromptBtn" type="button" class="text-xs font-medium text-sage-700 hover:underline">
-            Reset Default
-          </button>
+      <div class="transcript" id="transcript">
+        <div class="msg msg-ai">
+          <div class="msg-meta">CareVoice</div>
+          <div>Hey there. Tap the microphone or type a message below when you're ready to test.</div>
         </div>
-        <p class="text-xs text-slatewarm-700/80 mb-3">
-          Edit the persona rules below and send a new message or replay a scenario to immediately test tone changes.
-        </p>
-        <textarea id="systemPromptInput" rows="13"
-          class="w-full flex-1 min-h-[240px] p-3 text-xs sm:text-[13px] leading-relaxed font-mono bg-sand-50 border border-sand-300 rounded-xl text-slatewarm-900 focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-500/20 resize-y"></textarea>
       </div>
 
-    </aside>
-  </main>
+      <div class="controls">
+        <button class="btn-mic" id="micBtn">🎤 Speak</button>
+        <input type="text" id="textInput" placeholder="Or type what the user says and press Enter..." />
+        <button class="btn btn-primary" id="sendBtn">Send</button>
+        <button class="btn" id="stopAudioBtn">Stop Voice</button>
+      </div>
+      <div class="status" id="statusText"></div>
+    </section>
+  </div>
 
   <script>
-    // Default Caring Adult Child Persona System Prompt
-    const DEFAULT_SYSTEM_PROMPT = `You are a caring, steady voice companion on a healthcare platform. Think of yourself as the thoughtful adult child or trusted caretaker the user can rely on: warm, attentive, grounded, and respectful.
-
-VOICE & TONE RULES:
-1. Keep responses short and conversational—usually 1 to 2 brief sentences (roughly 15 to 25 words max). Never lecture or give walls of information.
-2. Always use natural contractions (I'm, don't, we'll, you're, that's).
-3. Treat the user as a capable adult. Never use pet names (sweetie, dear, honey), the patronizing "we" (e.g., "let's take our pills"), or overly chirpy cheerleading ("Awesome job!").
-4. Ask only ONE question at a time. Wait for their answer before moving on.
-5. Lead with brief, calm empathy if they share something hard ("That sounds exhausting" or "I'm sorry you're dealing with that"), then offer one clear, practical next step.
-6. If something sounds urgent or unsafe, stay calm, ask a clarifying safety question, and offer to connect them with their doctor or a real person.
-7. Never use markdown, bullet points, asterisks, or emojis, as your output is spoken aloud.`;
-
-    // Application State
-    let chatHistory = []; // Array of { role: 'user' | 'model', parts: [{ text }] }
-    let isListening = false;
-    let isGenerating = false;
-    let recognition = null;
-    let availableVoices = [];
-
-    // DOM References
-    const transcriptEl = document.getElementById('transcript');
-    const emptyStateEl = document.getElementById('emptyState');
-    const chatForm = document.getElementById('chatForm');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const rateInput = document.getElementById('rateInput');
+    const rateVal = document.getElementById('rateVal');
+    const pitchInput = document.getElementById('pitchInput');
+    const pitchVal = document.getElementById('pitchVal');
+    const systemPromptInput = document.getElementById('systemPromptInput');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    const transcript = document.getElementById('transcript');
     const textInput = document.getElementById('textInput');
     const sendBtn = document.getElementById('sendBtn');
     const micBtn = document.getElementById('micBtn');
-    const micIcon = document.getElementById('micIcon');
-    const stopIcon = document.getElementById('stopIcon');
-    const interimPreview = document.getElementById('interimPreview');
-    const visualizerBar = document.getElementById('visualizerBar');
-    const visualizerText = document.getElementById('visualizerText');
     const stopAudioBtn = document.getElementById('stopAudioBtn');
-    const sessionStateLabel = document.getElementById('sessionStateLabel');
+    const statusText = document.getElementById('statusText');
 
-    const systemPromptInput = document.getElementById('systemPromptInput');
-    const resetPromptBtn = document.getElementById('resetPromptBtn');
-    const clearChatBtn = document.getElementById('clearChatBtn');
-    const togglePanelBtn = document.getElementById('togglePanelBtn');
-    const sidePanel = document.getElementById('sidePanel');
-    const mainColumn = document.getElementById('mainColumn');
+    let conversationHistory = [];
+    let recognition = null;
+    let isListening = false;
 
-    const voiceSelect = document.getElementById('voiceSelect');
-    const rateSlider = document.getElementById('rateSlider');
-    const rateValue = document.getElementById('rateValue');
-    const pitchSlider = document.getElementById('pitchSlider');
-    const pitchValue = document.getElementById('pitchValue');
-    const autoSpeakToggle = document.getElementById('autoSpeakToggle');
-    const testVoiceBtn = document.getElementById('testVoiceBtn');
+    // Load saved API key from this browser
+    const savedKey = localStorage.getItem('gemini_api_key');
+    if (savedKey) apiKeyInput.value = savedKey;
 
-    const statusBanner = document.getElementById('statusBanner');
-    const statusBannerInner = document.getElementById('statusBannerInner');
-    const statusBannerText = document.getElementById('statusBannerText');
-    const dismissBannerBtn = document.getElementById('dismissBannerBtn');
+    apiKeyInput.addEventListener('input', (e) => {
+      localStorage.setItem('gemini_api_key', e.target.value.trim());
+    });
 
-    // Initialize default prompt
-    systemPromptInput.value = DEFAULT_SYSTEM_PROMPT;
+    rateInput.addEventListener('input', () => {
+      rateVal.textContent = `${Number(rateInput.value).toFixed(2)}x`;
+    });
 
-    // Show non-blocking status banner
-    function showBanner(message, type = 'info') {
-      const styles = {
-        info: 'bg-sage-50 border-sage-200 text-sage-700',
-        warning: 'bg-amber-50 border-amber-200 text-amber-800',
-        error: 'bg-red-50 border-red-200 text-red-800'
-      };
-      statusBannerInner.className = `rounded-xl px-4 py-2.5 text-sm flex items-center justify-between gap-3 border ${styles[type] || styles.info}`;
-      statusBannerText.textContent = message;
-      statusBanner.classList.remove('hidden');
-    }
+    pitchInput.addEventListener('input', () => {
+      pitchVal.textContent = Number(pitchInput.value).toFixed(2);
+    });
 
-    dismissBannerBtn.addEventListener('click', () => statusBanner.classList.add('hidden'));
+    toggleSettingsBtn.addEventListener('click', () => {
+      settingsPanel.classList.toggle('hidden');
+    });
 
-    // Update Session State Indicator
-    function setSessionState(state, colorClass = 'bg-sage-500') {
-      sessionStateLabel.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass}"></span> ${state}`;
-    }
-
-    // Load Browser Speech Synthesis Voices
-    function populateVoices() {
-      if (!('speechSynthesis' in window)) {
-        voiceSelect.innerHTML = '<option value="">TTS not supported in this browser</option>';
-        return;
-      }
-      availableVoices = window.speechSynthesis.getVoices();
-      if (!availableVoices.length) return;
-
-      // Prioritize English voices, especially natural-sounding ones
-      const englishVoices = availableVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
-      const voicesToShow = englishVoices.length ? englishVoices : availableVoices;
-
-      voiceSelect.innerHTML = '';
-      let defaultIndex = 0;
-
-      voicesToShow.forEach((voice, idx) => {
-        const option = document.createElement('option');
-        option.value = voice.name;
-        option.textContent = `${voice.name} (${voice.lang})`;
-        voiceSelect.appendChild(option);
-
-        // Prefer warm/natural default voices if present
-        if (/samantha|karen|daniel|google us english|natural|aria|ava/i.test(voice.name) && defaultIndex === 0) {
-          defaultIndex = idx;
-        }
-      });
-
-      voiceSelect.selectedIndex = defaultIndex;
-    }
-
-    if ('speechSynthesis' in window) {
-      populateVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-    }
-
-    // Speak text using Web Speech API
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
+    clearChatBtn.addEventListener('click', () => {
+      conversationHistory = [];
       window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      const selectedVoice = availableVoices.find(v => v.name === voiceSelect.value);
-      if (selectedVoice) utterance.voice = selectedVoice;
-
-      utterance.rate = parseFloat(rateSlider.value);
-      utterance.pitch = parseFloat(pitchSlider.value);
-
-      utterance.onstart = () => {
-        visualizerBar.classList.remove('hidden');
-        visualizerText.textContent = 'Companion is speaking...';
-        setSessionState('Speaking', 'bg-sage-600 animate-pulse');
-      };
-
-      utterance.onend = () => {
-        if (!isListening) {
-          visualizerBar.classList.add('hidden');
-          setSessionState('Ready', 'bg-sage-500');
-        }
-      };
-
-      utterance.onerror = () => {
-        if (!isListening) {
-          visualizerBar.classList.add('hidden');
-          setSessionState('Ready', 'bg-sage-500');
-        }
-      };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    // Rate / Pitch slider listeners
-    rateSlider.addEventListener('input', () => {
-      rateValue.textContent = `${parseFloat(rateSlider.value).toFixed(2)}x`;
-    });
-    pitchSlider.addEventListener('input', () => {
-      pitchValue.textContent = parseFloat(pitchSlider.value).toFixed(2);
-    });
-    testVoiceBtn.addEventListener('click', () => {
-      speakText("Hey there. Just checking in—how are you feeling this morning?");
+      transcript.innerHTML = `
+        <div class="msg msg-ai">
+          <div class="msg-meta">CareVoice</div>
+          <div>Conversation cleared. Whenever you're ready, go ahead and speak or type a message.</div>
+        </div>
+      `;
+      setStatus('');
     });
 
     stopAudioBtn.addEventListener('click', () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      if (isListening && recognition) recognition.stop();
-      visualizerBar.classList.add('hidden');
-      setSessionState('Ready', 'bg-sage-500');
+      window.speechSynthesis.cancel();
     });
 
-    // Setup Speech Recognition (Speech-to-Text)
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add('pulse-ring', 'bg-red-600', 'hover:bg-red-700');
-        micBtn.classList.remove('bg-sage-600', 'hover:bg-sage-700');
-        micIcon.classList.add('hidden');
-        stopIcon.classList.remove('hidden');
-        visualizerBar.classList.remove('hidden');
-        visualizerText.textContent = 'Listening... speak naturally';
-        interimPreview.classList.remove('hidden');
-        interimPreview.textContent = 'Listening...';
-        setSessionState('Listening', 'bg-red-500 animate-pulse');
-      };
-
-      recognition.onresult = (event) => {
-        let interimTranscript = '';
-        let finalTranscript = '';
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += piece;
-          } else {
-            interimTranscript += piece;
-          }
-        }
-
-        if (interimTranscript) {
-          interimPreview.textContent = `"${interimTranscript}"`;
-        }
-
-        if (finalTranscript.trim()) {
-          interimPreview.classList.add('hidden');
-          handleUserMessage(finalTranscript.trim());
-        }
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error === 'not-allowed') {
-          showBanner('Microphone access was denied. You can still type messages in the text box below.', 'warning');
-        } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
-          showBanner(`Speech recognition issue: ${event.error}. Try again or type your message.`, 'warning');
-        }
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove('pulse-ring', 'bg-red-600', 'hover:bg-red-700');
-        micBtn.classList.add('bg-sage-600', 'hover:bg-sage-700');
-        micIcon.classList.remove('hidden');
-        stopIcon.classList.add('hidden');
-        interimPreview.classList.add('hidden');
-        if (!window.speechSynthesis?.speaking && !isGenerating) {
-          visualizerBar.classList.add('hidden');
-          setSessionState('Ready', 'bg-sage-500');
-        }
-      };
-    } else {
-      micBtn.title = 'Speech recognition is not supported in this browser';
-    }
-
-    // Mic button toggle
-    micBtn.addEventListener('click', () => {
-      if (!recognition) {
-        showBanner('Live microphone input is best supported in Chrome, Edge, or Safari. Please use the text box below.', 'warning');
-        return;
-      }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-      if (isListening) {
-        recognition.stop();
-      } else {
-        try {
-          recognition.start();
-        } catch (err) {
-          // Handle rapid double-click edge cases gracefully
-        }
-      }
-    });
-
-    // Helper: Render a transcript bubble with tone check indicator for AI turns
-    function appendMessage(role, text) {
-      emptyStateEl.classList.add('hidden');
-
-      const wrapper = document.createElement('div');
-      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
-
-      const bubble = document.createElement('div');
-      bubble.className = role === 'user'
-        ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-md px-4 py-3 bg-slatewarm-800 text-white shadow-sm'
-        : 'max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-md px-4 py-3 bg-sand-100 text-slatewarm-900 border border-sand-200 shadow-sm';
-
-      const meta = document.createElement('div');
-      meta.className = 'flex items-center justify-between gap-3 mb-1';
-
-      const label = document.createElement('span');
-      label.className = role === 'user'
-        ? 'text-[11px] font-semibold uppercase tracking-wide text-sand-200'
-        : 'text-[11px] font-semibold uppercase tracking-wide text-sage-700';
-      label.textContent = role === 'user' ? 'You' : 'Care Companion';
-      meta.appendChild(label);
-
-      // Tone check indicator for AI messages
-      if (role === 'model') {
-        const words = text.trim().split(/\s+/).filter(Boolean).length;
-        const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
-        const isConcise = words <= 28 && sentences <= 2;
-
-        const badge = document.createElement('span');
-        badge.className = isConcise
-          ? 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200'
-          : 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-        badge.textContent = `${words}w · ${sentences}s ${isConcise ? '✓' : '· Verbose'}`;
-        meta.appendChild(badge);
-      }
-
-      const body = document.createElement('p');
-      body.className = 'text-sm sm:text-[15px] leading-relaxed';
-      body.textContent = text;
-
-      bubble.appendChild(meta);
-      bubble.appendChild(body);
-
-      // Add replay button on AI bubbles
-      if (role === 'model') {
-        const actions = document.createElement('div');
-        actions.className = 'mt-2 flex items-center gap-2';
-        const replayBtn = document.createElement('button');
-        replayBtn.type = 'button';
-        replayBtn.className = 'text-xs font-medium text-sage-700 hover:text-sage-600 inline-flex items-center gap-1 transition';
-        replayBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg> Replay`;
-        replayBtn.addEventListener('click', () => speakText(text));
-        actions.appendChild(replayBtn);
-        bubble.appendChild(actions);
-      }
-
-      wrapper.appendChild(bubble);
-      transcriptEl.appendChild(wrapper);
-      transcriptEl.scrollTop = transcriptEl.scrollHeight;
-    }
-
-    // Fetch AI response from Gemini API with exponential backoff
-    async function callGemini(history, systemPrompt) {
-      coconst apiKeyInput = document.getElementById('apiKeyInput');
-const apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
-if (apiKey) localStorage.setItem('gemini_api_key', apiKey); // Provided automatically by the runtime environment
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: history,
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        }
-      };
-
-      let delay = 1000;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            if (response.status === 429 && attempt < 2) {
-              await new Promise(res => setTimeout(res, delay));
-              delay *= 2;
-              continue;
-            }
-            throw new Error(`API returned status ${response.status}`);
-          }
-
-          const result = await response.json();
-          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('Empty response received from model.');
-          return text.trim();
-        } catch (err) {
-          if (attempt === 2) throw err;
-          await new Promise(res => setTimeout(res, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    // Handle sending a user message
-    async function handleUserMessage(text) {
-      if (!text || isGenerating) return;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-      isGenerating = true;
-      sendBtn.disabled = true;
-      textInput.value = '';
-      setSessionState('Thinking...', 'bg-amber-500 animate-pulse');
-
-      appendMessage('user', text);
-      chatHistory.push({ role: 'user', parts: [{ text }] });
-
-      try {
-        const reply = await callGemini(chatHistory, systemPromptInput.value.trim());
-        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-        appendMessage('model', reply);
-
-        if (autoSpeakToggle.checked) {
-          speakText(reply);
-        } else {
-          setSessionState('Ready', 'bg-sage-500');
-        }
-      } catch (err) {
-        showBanner("Couldn't reach the Gemini API right now. Please try again in a moment.", 'error');
-        setSessionState('Ready', 'bg-sage-500');
-      } finally {
-        isGenerating = false;
-        sendBtn.disabled = false;
-      }
-    }
-
-    // Text Form Submit
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      handleUserMessage(textInput.value.trim());
-    });
-
-    // Quick Scenario Starters
-    document.querySelectorAll('.scenario-btn').forEach(btn => {
+    document.querySelectorAll('[data-prompt]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const prompt = btn.getAttribute('data-scenario');
+        const prompt = btn.getAttribute('data-prompt');
         handleUserMessage(prompt);
       });
     });
 
-    // Clear Chat
-    clearChatBtn.addEventListener('click', () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      chatHistory = [];
-      transcriptEl.innerHTML = '';
-      transcriptEl.appendChild(emptyStateEl);
-      emptyStateEl.classList.remove('hidden');
-      visualizerBar.classList.add('hidden');
-      setSessionState('Ready', 'bg-sage-500');
-    });
-
-    // Reset System Prompt
-    resetPromptBtn.addEventListener('click', () => {
-      systemPromptInput.value = DEFAULT_SYSTEM_PROMPT;
-      showBanner('System prompt reset to the default caring adult child persona.', 'info');
-    });
-
-    // Toggle Side Panel Visibility
-    togglePanelBtn.addEventListener('click', () => {
-      const isHidden = sidePanel.classList.contains('hidden');
-      if (isHidden) {
-        sidePanel.classList.remove('hidden');
-        mainColumn.classList.remove('lg:col-span-12');
-        mainColumn.classList.add('lg:col-span-8');
-      } else {
-        sidePanel.classList.add('hidden');
-        mainColumn.classList.remove('lg:col-span-8');
-        mainColumn.classList.add('lg:col-span-12');
+    sendBtn.addEventListener('click', () => {
+      const text = textInput.value.trim();
+      if (text) {
+        textInput.value = '';
+        handleUserMessage(text);
       }
     });
+
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
+    function setStatus(msg, isError = false) {
+      statusText.textContent = msg;
+      statusText.classList.toggle('error', isError);
+    }
+
+    function appendMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${role === 'user' ? 'msg-user' : 'msg-ai'}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.textContent = role === 'user' ? 'User' : 'CareVoice';
+      div.appendChild(meta);
+
+      const body = document.createElement('div');
+      body.textContent = text;
+      div.appendChild(body);
+
+      if (role === 'ai') {
+        const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+        const badge = document.createElement('span');
+        badge.className = `badge ${wordCount <= 30 ? 'badge-ok' : 'badge-warn'}`;
+        badge.textContent = wordCount <= 30
+          ? `${wordCount} words • Concise`
+          : `${wordCount} words • Slightly long`;
+        div.appendChild(badge);
+      }
+
+      transcript.appendChild(div);
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = parseFloat(rateInput.value) || 0.92;
+      utterance.pitch = parseFloat(pitchInput.value) || 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function handleUserMessage(userText) {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        settingsPanel.classList.remove('hidden');
+        apiKeyInput.focus();
+        setStatus('Please paste your Gemini API key in Settings first.', true);
+        return;
+      }
+
+      appendMessage('user', userText);
+      conversationHistory.push({
+        role: 'user',
+        parts: [{ text: userText }]
+      });
+
+      setStatus('CareVoice is thinking...');
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemPromptInput.value.trim() }]
+              },
+              contents: conversationHistory
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const errMsg = data?.error?.message || `HTTP ${response.status}`;
+          throw new Error(errMsg);
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!reply) throw new Error('Empty response from Gemini.');
+
+        conversationHistory.push({
+          role: 'model',
+          parts: [{ text: reply }]
+        });
+
+        appendMessage('ai', reply);
+        speakText(reply);
+        setStatus('');
+      } catch (err) {
+        setStatus(`Could not reach Gemini: ${err.message}`, true);
+      }
+    }
+
+    // Speech Recognition setup
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('listening');
+        micBtn.textContent = '⏹ Listening...';
+        setStatus('Listening—speak now.');
+      };
+
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        handleUserMessage(spokenText);
+      };
+
+      recognition.onerror = (event) => {
+        setStatus(`Microphone error: ${event.error}`, true);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎤 Speak';
+      };
+
+      micBtn.addEventListener('click', () => {
+        window.speechSynthesis.cancel();
+        if (isListening) {
+          recognition.stop();
+        } else {
+          recognition.start();
+        }
+      });
+    } else {
+      micBtn.disabled = true;
+      micBtn.textContent = 'Mic unsupported';
+      setStatus('Your browser does not support voice input. Please use Chrome or Edge, or type below.', true);
+    }
   </script>
 </body>
 </html>
